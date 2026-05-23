@@ -7,7 +7,7 @@ export type ContactState = {
   message: string;
 } | null;
 
-const CONTACT_EMAIL = process.env.CONTACT_EMAIL ?? "info@devspheresolution.com";
+const CONTACT_EMAIL = process.env.CONTACT_EMAIL ?? "devsphereslt@gmail.com";
 const FROM_EMAIL = process.env.CONTACT_FROM_EMAIL ?? "onboarding@resend.dev";
 
 export async function sendContactMessage(
@@ -17,6 +17,7 @@ export async function sendContactMessage(
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const subject = String(formData.get("subject") ?? "").trim();
+  const budget = String(formData.get("budget") ?? "").trim();
   const message = String(formData.get("message") ?? "").trim();
 
   if (!name || !email || !message) {
@@ -32,7 +33,7 @@ export async function sendContactMessage(
   if (!apiKey) {
     console.warn(
       "[contact] RESEND_API_KEY not set — message received but not emailed:",
-      { name, email, subject, message }
+      { name, email, subject, budget, message }
     );
     return {
       ok: true,
@@ -50,13 +51,14 @@ export async function sendContactMessage(
       subject: subject
         ? `[DevSphere] ${subject}`
         : `[DevSphere] New message from ${name}`,
-      text: `From: ${name} <${email}>\n\n${message}`,
+      text: `From: ${name} <${email}>${subject ? `\nSubject: ${subject}` : ""}${budget ? `\nBudget: ${budget}` : ""}\n\n${message}`,
       html: `
         <div style="font-family:system-ui,sans-serif;max-width:560px">
           <h2 style="margin:0 0 12px">New contact message</h2>
           <p style="margin:0 0 4px"><strong>Name:</strong> ${escapeHtml(name)}</p>
           <p style="margin:0 0 4px"><strong>Email:</strong> ${escapeHtml(email)}</p>
-          ${subject ? `<p style="margin:0 0 12px"><strong>Subject:</strong> ${escapeHtml(subject)}</p>` : ""}
+          ${subject ? `<p style="margin:0 0 4px"><strong>Subject:</strong> ${escapeHtml(subject)}</p>` : ""}
+          ${budget ? `<p style="margin:0 0 12px"><strong>Budget:</strong> ${escapeHtml(budget)}</p>` : ""}
           <hr style="border:none;border-top:1px solid #eee;margin:16px 0" />
           <p style="white-space:pre-wrap;line-height:1.6">${escapeHtml(message)}</p>
         </div>

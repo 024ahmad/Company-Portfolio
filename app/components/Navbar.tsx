@@ -46,7 +46,7 @@ export default function Navbar() {
             <li key={l.href}>
               <a
                 href={l.href}
-                className="px-4 py-2 text-sm text-zinc-300 hover:text-white rounded-full transition-colors hover:bg-white/5"
+                className="nav-link px-4 py-2 text-sm text-zinc-300 hover:text-white transition-colors"
               >
                 {l.label}
               </a>

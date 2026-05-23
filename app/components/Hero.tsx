@@ -2,6 +2,16 @@
 
 import { motion } from "framer-motion";
 import { ArrowRight, Sparkles, Bot, Code2, Zap } from "lucide-react";
+import StatCounter, { StatStatic } from "./StatCounter";
+
+function scrollToContact(e: React.MouseEvent<HTMLAnchorElement>) {
+  const target = document.getElementById("contact");
+  if (!target) return;
+  e.preventDefault();
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
+  // Update the URL hash without the default jump.
+  history.replaceState(null, "", "#contact");
+}
 
 export default function Hero() {
   return (
@@ -116,8 +126,12 @@ export default function Hero() {
           transition={{ duration: 0.7, delay: 0.4 }}
           className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4"
         >
-          <a href="#contact" className="btn-primary group">
-            Start your project
+          <a
+            href="#contact"
+            onClick={scrollToContact}
+            className="btn-primary group"
+          >
+            Book Free Strategy Call
             <ArrowRight
               size={18}
               className="transition-transform group-hover:translate-x-1"
@@ -135,19 +149,10 @@ export default function Hero() {
           transition={{ duration: 0.8, delay: 0.6 }}
           className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto"
         >
-          {[
-            { v: "50+", l: "Projects Delivered" },
-            { v: "30+", l: "Happy Clients" },
-            { v: "10+", l: "AI Systems Built" },
-            { v: "24/7", l: "Support" },
-          ].map((s) => (
-            <div key={s.l} className="glass rounded-2xl p-5">
-              <div className="text-3xl font-bold gradient-text-static">{s.v}</div>
-              <div className="text-xs uppercase tracking-wider text-zinc-500 mt-1">
-                {s.l}
-              </div>
-            </div>
-          ))}
+          <StatCounter value={10} suffix="+" label="Projects Delivered" />
+          <StatCounter value={8} suffix="+" label="Happy Clients" />
+          <StatCounter value={5} suffix="+" label="AI Systems Built" />
+          <StatStatic value="24/7" label="Support" />
         </motion.div>
       </div>
     </section>

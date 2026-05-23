@@ -1,47 +1,49 @@
 "use client";
 
+import { useState } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
-import { GithubIcon, LinkedinIcon, XIcon } from "./BrandIcons";
 import SectionHeader from "./SectionHeader";
 
-const team = [
+type Member = {
+  name: string;
+  role: string;
+  bio: string;
+  image: string;
+  initials: string;
+  accent: string;
+};
+
+const team: Member[] = [
   {
-    name: "Your Name",
-    role: "Founder & CEO",
-    bio: "Fullstack Developer & Agentic AI Engineer. Building DevSphere to make AI accessible for every business.",
-    initials: "YN",
+    name: "Muhammad Amir",
+    role: "CEO & Lead AI Engineer",
+    bio: "Leads DevSphere's AI strategy and product vision. Specializes in agentic systems, LLMs, and full-stack development.",
+    image: "/Team/Image 1.webp",
+    initials: "MA",
     accent: "from-purple-500 to-fuchsia-500",
-    socials: { linkedin: "#", github: "#", twitter: "#" },
   },
   {
-    name: "Team Member",
-    role: "AI Engineer",
-    bio: "Specializes in agentic systems, RAG architectures, and LLM evaluation. Loves shipping production AI.",
-    initials: "TM",
+    name: "Muhammad Sharoz",
+    role: "Co-Founder & Full-Stack Engineer",
+    bio: "Next.js & Node.js specialist. Obsessed with clean architecture, performance, and shipping production-ready products.",
+    image: "/Team/Image 2.webp",
+    initials: "MS",
     accent: "from-cyan-500 to-blue-500",
-    socials: { linkedin: "#", github: "#", twitter: "#" },
   },
   {
-    name: "Team Member",
-    role: "Full-Stack Engineer",
-    bio: "Next.js & Node specialist. Obsessed with clean architecture, performance, and developer experience.",
-    initials: "TM",
+    name: "Muhammad Junaid Khan",
+    role: "Co-Founder & UI/UX Engineer",
+    bio: "Designs pixel-precise interfaces with motion and accessibility. Builds design systems that scale with the product.",
+    image: "/Team/Image 3.webp",
+    initials: "MJ",
     accent: "from-emerald-500 to-cyan-500",
-    socials: { linkedin: "#", github: "#", twitter: "#" },
-  },
-  {
-    name: "Team Member",
-    role: "UI / UX Designer",
-    bio: "Designs interfaces that feel inevitable. Motion, systems, and a relentless eye for detail.",
-    initials: "TM",
-    accent: "from-pink-500 to-purple-500",
-    socials: { linkedin: "#", github: "#", twitter: "#" },
   },
 ];
 
 export default function Team() {
   return (
-    <section id="team" className="section relative">
+    <section id="team" className="section relative" data-reveal="">
       <div className="container-x">
         <SectionHeader
           eyebrow="The Team"
@@ -50,44 +52,24 @@ export default function Team() {
           description="A small, senior team of engineers and designers who care deeply about the craft — and about your outcome."
         />
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
           {team.map((m, i) => (
             <motion.div
-              key={i}
+              key={m.name}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: i * 0.1 }}
               className="group glass glass-hover rounded-3xl p-6 text-center"
             >
-              <div className="relative w-24 h-24 mx-auto mb-5">
-                <div
-                  className={`absolute inset-0 rounded-full bg-gradient-to-br ${m.accent} blur-xl opacity-50 group-hover:opacity-80 transition-opacity`}
-                />
-                <div
-                  className={`relative w-24 h-24 rounded-full bg-gradient-to-br ${m.accent} grid place-items-center text-2xl font-bold text-white shadow-lg`}
-                >
-                  {m.initials}
-                </div>
-              </div>
+              <TeamAvatar member={m} />
               <h3 className="text-lg font-semibold">{m.name}</h3>
-              <p className="text-sm gradient-text-static font-medium mt-0.5">
+              <p className="text-sm text-ai-gradient font-extrabold mt-0.5">
                 {m.role}
               </p>
               <p className="mt-3 text-sm text-zinc-400 leading-relaxed">
                 {m.bio}
               </p>
-              <div className="mt-5 flex items-center justify-center gap-3">
-                <SocialIcon href={m.socials.linkedin} label="LinkedIn">
-                  <LinkedinIcon size={14} />
-                </SocialIcon>
-                <SocialIcon href={m.socials.github} label="GitHub">
-                  <GithubIcon size={14} />
-                </SocialIcon>
-                <SocialIcon href={m.socials.twitter} label="X (Twitter)">
-                  <XIcon size={14} />
-                </SocialIcon>
-              </div>
             </motion.div>
           ))}
         </div>
@@ -96,22 +78,37 @@ export default function Team() {
   );
 }
 
-function SocialIcon({
-  href,
-  label,
-  children,
-}: {
-  href: string;
-  label: string;
-  children: React.ReactNode;
-}) {
+function TeamAvatar({ member }: { member: Member }) {
+  const [errored, setErrored] = useState(false);
+
   return (
-    <a
-      href={href}
-      aria-label={label}
-      className="w-9 h-9 grid place-items-center rounded-full border border-white/10 text-zinc-400 hover:text-white hover:border-purple-500/50 hover:bg-purple-500/10 transition-all"
-    >
-      {children}
-    </a>
+    <div className="relative mx-auto mb-5 w-full max-w-[260px] aspect-[4/5]">
+      {/* Soft glow behind the photo */}
+      <div
+        className={`absolute -inset-2 rounded-3xl bg-gradient-to-br ${member.accent} blur-2xl opacity-40 group-hover:opacity-70 transition-opacity`}
+      />
+
+      {errored ? (
+        // Fallback: gradient panel with initials
+        <div
+          className={`relative w-full h-full rounded-2xl bg-gradient-to-br ${member.accent} grid place-items-center text-5xl font-bold text-white shadow-xl ring-1 ring-white/10`}
+        >
+          {member.initials}
+        </div>
+      ) : (
+        <div className="relative w-full h-full rounded-2xl overflow-hidden ring-1 ring-white/10 shadow-xl bg-white/[0.02]">
+          <Image
+            src={member.image}
+            alt={member.name}
+            fill
+            sizes="(min-width: 1024px) 260px, (min-width: 640px) 40vw, 80vw"
+            className="object-cover object-top"
+            onError={() => setErrored(true)}
+          />
+          {/* Subtle bottom gradient so name/role read cleanly even on bright photos */}
+          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
+        </div>
+      )}
+    </div>
   );
 }

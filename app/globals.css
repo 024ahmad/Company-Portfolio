@@ -42,9 +42,18 @@
   to { transform: translateX(-50%); }
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html, body {
   background: #05050f;
   color: #ededf5;
+}
+
+/* Section anchors should stop below the sticky navbar, not behind it. */
+section[id] {
+  scroll-margin-top: 80px;
 }
 
 body {
@@ -70,13 +79,22 @@ body {
   border-radius: 10px;
 }
 
-/* Gradient text utility */
+/* Animated AI gradient — Hero headline word + every SectionHeader highlight.
+   Matches `.text-ai-gradient` (blue → violet → pink) but animates the
+   background position for that "alive" feel. Bumped to 300% width so the
+   sweep is more visible at large sizes (Hero hits 8xl). */
 .gradient-text {
-  background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 50%, #10b981 100%);
-  background-size: 200% 200%;
+  background-image: linear-gradient(
+    90deg,
+    #2563eb 0%,
+    #8b5cf6 50%,
+    #ec4899 100%
+  );
+  background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  -webkit-text-fill-color: transparent;
   animation: gradient 8s ease infinite;
 }
 
@@ -85,6 +103,26 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* AI accent — the brand's "intelligent" text treatment.
+   Blue → violet → pink, identical to the Tailwind utility chain the user
+   provided (from-blue-600 via-violet-500 to-pink-500). Use this anywhere a
+   small text run wants to read as AI/brand without becoming a heading.
+   Pairs with `font-extrabold` on labels and `font-semibold` on inline text. */
+.text-ai-gradient {
+  background-image: linear-gradient(
+    90deg,
+    #2563eb 0%,
+    #8b5cf6 50%,
+    #ec4899 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* The browser will still try to underline / select with the text color, so
+     keep a fallback that matches the visual midpoint. */
+  -webkit-text-fill-color: transparent;
 }
 
 /* Glass cards */
@@ -96,12 +134,82 @@ body {
 }
 
 .glass-hover {
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
+  /* Promote the card to its own layer so the hover scale + shadow repaint
+     only in compositing, not on every frame of the transition. */
+  will-change: transform;
 }
 .glass-hover:hover {
   border-color: rgba(139, 92, 246, 0.4);
-  box-shadow: 0 20px 60px -10px rgba(139, 92, 246, 0.3);
-  transform: translateY(-4px);
+  box-shadow: 0 28px 70px -12px rgba(139, 92, 246, 0.45);
+  /* Lift + zoom — the combined transform keeps GPU-only and feels tactile
+     without ever overlapping the next card. */
+  transform: translateY(-6px) scale(1.025);
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-hover,
+  .glass-hover:hover {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Animated nav underline — used by Navbar links.
+ *
+ * Implementation:
+ *   - The link is `relative` and renders a 0-height, full-width `::after`
+ *     bar at the bottom.
+ *   - The bar is `scaleX(0)` with `transform-origin: left` so it draws from
+ *     left → right on hover, then retreats from right → left on leave by
+ *     swapping the origin via `:not(:hover)` — gives a "wipe" feel both ways.
+ *   - Gradient mirrors the new `.text-ai-gradient` so the underline reads as
+ *     part of the same brand language.
+ *
+ * Add `.nav-link` to any anchor that should get the effect.
+ * ------------------------------------------------------------------------- */
+.nav-link {
+  position: relative;
+  display: inline-block;
+  /* Tunables — override these per-instance to fit different paddings.
+     `--nl-inset` controls the underline's horizontal inset (defaults to the
+     navbar's px-4 → 16px). `--nl-offset` lets compact footer links sit closer
+     to the baseline than the navbar's px-2 button area. */
+  --nl-inset: 16px;
+  --nl-offset: 6px;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: var(--nl-inset);
+  right: var(--nl-inset);
+  bottom: var(--nl-offset);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #2563eb 0%, #8b5cf6 50%, #ec4899 100%);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-link:hover::after,
+.nav-link[data-active="true"]::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-link::after {
+    transition: none;
+  }
+}
+
+/* Compact variant for footer / list links that have no horizontal padding.
+   The bar matches the text width exactly (inset 0) and sits flush at the
+   bottom edge of the inline-block — same place a native text underline
+   would land — so it never spills into the gap between list items. */
+.nav-link--compact {
+  --nl-inset: 0px;
+  --nl-offset: 0px;
 }
 
 /* Glow effect */
@@ -162,12 +270,27 @@ body {
   border-color: rgba(139, 92, 246, 0.6);
 }
 
-/* Section padding */
+/* Section padding — asymmetric on purpose.
+ *
+ * Anchor jumps (via the navbar) land the user with the section's top edge
+ * just under the sticky nav (see `section[id] { scroll-margin-top: 80px }`
+ * above). If top padding equals bottom padding, the SectionHeader ends up
+ * ~100–140px below the nav — feels like dead space.
+ *
+ * So: keep a *generous* bottom so consecutive sections breathe during free
+ * scroll, but a *tight* top so anchor jumps put the header right under the
+ * nav. The eyebrow + h2 + description in <SectionHeader> already provides
+ * its own visual breathing room (mb-16).
+ */
 .section {
-  padding: 6rem 1.5rem;
+  /* Top padding is intentionally small — `scroll-margin-top: 80px` already
+     parks the section under the sticky nav on anchor jumps, so we don't need
+     another 6rem on top of that. Bottom padding sets the rhythm between
+     consecutive sections during free scroll. */
+  padding: 1.5rem 1.5rem 3rem;
 }
 @media (min-width: 768px) {
-  .section { padding: 8rem 2rem; }
+  .section { padding: 2rem 2rem 4rem; }
 }
 
 .container-x {
@@ -175,11 +298,71 @@ body {
   margin-inline: auto;
 }
 
-/* Floating orbs */
+/* Floating orbs — promoted to their own GPU layer so the heavy blur + animation
+   only repaints in compositing, not on every frame. */
 .orb {
   position: absolute;
   border-radius: 9999px;
   filter: blur(80px);
   opacity: 0.5;
   pointer-events: none;
+  will-change: transform, opacity;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Respect users who prefer reduced motion — kill heavy orb / marquee animations. */
+@media (prefers-reduced-motion: reduce) {
+  .orb,
+  .animate-float,
+  .animate-float-slow,
+  .animate-pulse-glow,
+  .animate-marquee,
+  .animate-spin-slow {
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Scroll-reveal primitive — pure CSS, driven by a tiny IntersectionObserver
+ * helper (see app/components/Reveal.tsx) that flips `data-reveal="in"`.
+ *
+ * Pattern: element starts faded + nudged down, animates to rest when the
+ * observer marks it as in-view. Single shared transition keeps the bundle
+ * lean and every section consistent. `prefers-reduced-motion` jumps straight
+ * to the final state so we don't fight the user's settings.
+ * ------------------------------------------------------------------------- */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+[data-reveal="in"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Logo orbit rotation — used by the Navbar mark. Slow enough to feel ambient,
+   not distracting. Reduced-motion already covered by the rule above. */
+@keyframes orbit-spin {
+  to { transform: rotate(360deg); }
+}
+.animate-orbit-spin {
+  animation: orbit-spin 18s linear infinite;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-orbit-spin {
+    animation: none !important;
+  }
 }

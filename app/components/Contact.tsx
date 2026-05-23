@@ -13,7 +13,7 @@ export default function Contact() {
   );
 
   return (
-    <section id="contact" className="section relative">
+    <section id="contact" className="section relative" data-reveal="">
       <div className="container-x">
         <SectionHeader
           eyebrow="Get in Touch"
@@ -34,14 +34,14 @@ export default function Contact() {
             <ContactInfo
               icon={<Mail size={20} />}
               label="Email"
-              value="info@devspheresolution.com"
-              href="mailto:info@devspheresolution.com"
+              value="devsphereslt@gmail.com"
+              href="mailto:devsphereslt@gmail.com"
             />
             <ContactInfo
               icon={<Phone size={20} />}
               label="Phone"
-              value="+92 300 0000000"
-              href="tel:+923000000000"
+              value="0312 2072445"
+              href="tel:+923122072445"
             />
             <ContactInfo
               icon={<MapPin size={20} />}
@@ -77,11 +77,31 @@ export default function Contact() {
                 required
               />
             </div>
-            <Field
-              label="Subject"
-              name="subject"
-              placeholder="What's it about?"
-            />
+            <div className="grid md:grid-cols-2 gap-4">
+              <SelectField
+                label="Subject"
+                name="subject"
+                options={[
+                  "Agentic AI Project",
+                  "Website Development",
+                  "AI Chatbot",
+                  "UI/UX Design",
+                  "General Inquiry",
+                ]}
+                placeholder="Select a topic"
+              />
+              <SelectField
+                label="Budget Range"
+                name="budget"
+                options={[
+                  "$500–$1,000",
+                  "$1,000–$5,000",
+                  "$5,000+",
+                  "Let's Discuss",
+                ]}
+                placeholder="Optional"
+              />
+            </div>
             <div>
               <label className="block text-sm font-medium text-zinc-300 mb-2">
                 Message <span className="text-red-400">*</span>
@@ -96,20 +116,30 @@ export default function Contact() {
             </div>
 
             {state && (
-              <div
-                className={`flex items-start gap-2.5 p-4 rounded-xl text-sm ${
+              <motion.div
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
+                className={`flex items-start gap-3 p-4 rounded-xl text-sm ${
                   state.ok
-                    ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-300"
-                    : "bg-red-500/10 border border-red-500/20 text-red-300"
+                    ? "bg-emerald-500/10 border border-emerald-500/30 text-emerald-200"
+                    : "bg-red-500/10 border border-red-500/30 text-red-200"
                 }`}
+                role={state.ok ? "status" : "alert"}
+                aria-live="polite"
               >
                 {state.ok ? (
-                  <CheckCircle2 size={18} className="shrink-0 mt-0.5" />
+                  <CheckCircle2 size={20} className="shrink-0 mt-0.5 text-emerald-400" />
                 ) : (
-                  <AlertCircle size={18} className="shrink-0 mt-0.5" />
+                  <AlertCircle size={20} className="shrink-0 mt-0.5 text-red-400" />
                 )}
-                <span>{state.message}</span>
-              </div>
+                <div className="space-y-0.5">
+                  <div className="font-semibold text-white">
+                    {state.ok ? "Message sent" : "Couldn't send"}
+                  </div>
+                  <div className="leading-relaxed">{state.message}</div>
+                </div>
+              </motion.div>
             )}
 
             <button
@@ -157,6 +187,58 @@ function Field({
         placeholder={placeholder}
         className="w-full px-4 py-3 rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder:text-zinc-600 focus:outline-none focus:border-purple-500/60 focus:bg-white/[0.05] transition"
       />
+    </div>
+  );
+}
+
+function SelectField({
+  label,
+  name,
+  options,
+  placeholder,
+  required,
+}: {
+  label: string;
+  name: string;
+  options: string[];
+  placeholder?: string;
+  required?: boolean;
+}) {
+  return (
+    <div>
+      <label className="block text-sm font-medium text-zinc-300 mb-2">
+        {label} {required && <span className="text-red-400">*</span>}
+      </label>
+      <div className="relative">
+        <select
+          name={name}
+          required={required}
+          defaultValue=""
+          className="w-full appearance-none px-4 py-3 pr-10 rounded-xl bg-white/[0.03] border border-white/10 text-white focus:outline-none focus:border-purple-500/60 focus:bg-white/[0.05] transition cursor-pointer"
+        >
+          <option value="" disabled className="bg-zinc-900 text-zinc-500">
+            {placeholder ?? `Select ${label.toLowerCase()}`}
+          </option>
+          {options.map((opt) => (
+            <option key={opt} value={opt} className="bg-zinc-900 text-white">
+              {opt}
+            </option>
+          ))}
+        </select>
+        {/* Custom chevron — native arrow is hidden by appearance-none */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 20 20"
+          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="m6 8 4 4 4-4" />
+        </svg>
+      </div>
     </div>
   );
 }

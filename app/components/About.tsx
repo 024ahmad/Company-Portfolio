@@ -24,7 +24,7 @@ const pillars = [
 
 export default function About() {
   return (
-    <section id="about" className="section relative">
+    <section id="about" className="section relative" data-reveal="">
       <div className="container-x">
         <SectionHeader
           eyebrow="About Us"
@@ -58,6 +58,36 @@ export default function About() {
             </motion.div>
           ))}
         </div>
+
+        {/* Founder note — single line of personality between the pillar grid
+            and the tech marquee. Centered, narrow column, calm gradient bar
+            on the left to make it feel like a quote without using big marks. */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+          className="mt-12 max-w-3xl mx-auto"
+        >
+          <div className="glass rounded-2xl p-6 md:p-7 relative overflow-hidden">
+            <span
+              aria-hidden="true"
+              className="absolute left-0 top-4 bottom-4 w-1 rounded-full"
+              style={{
+                background:
+                  "linear-gradient(180deg, #8b5cf6 0%, #06b6d4 50%, #10b981 100%)",
+              }}
+            />
+            <p className="pl-4 text-zinc-300 leading-relaxed">
+              <span className="text-xs uppercase tracking-[0.22em] text-zinc-500 block mb-2">
+                A note from the founders
+              </span>
+              DevSphere was founded in 2026 with one goal: make AI engineering
+              accessible for every ambitious business — without the agency
+              overhead.
+            </p>
+          </div>
+        </motion.div>
 
         {/* Tech stack marquee */}
         <div className="mt-20">

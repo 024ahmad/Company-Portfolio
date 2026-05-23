@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import {
   Bot,
+  Clock,
   Code2,
   MessageSquareCode,
   Palette,
@@ -17,42 +18,48 @@ const services = [
     title: "Agentic AI Engineering",
     desc: "Production-grade autonomous agents using LangGraph, OpenAI, and Claude — built to act, plan, and integrate with your tools.",
     tag: "AI",
+    delivery: "Delivered in 4–6 weeks",
   },
   {
     icon: MessageSquareCode,
     title: "AI Chatbots & Assistants",
     desc: "Custom chatbots with RAG, memory, and multi-channel support — for sales, support, and internal automation.",
     tag: "AI",
+    delivery: "Live in 2–3 weeks",
   },
   {
     icon: Sparkles,
     title: "AI-Powered Websites",
     desc: "Intelligent web experiences with personalization, content generation, and smart search baked right in.",
     tag: "AI · Web",
+    delivery: "MVP in 3–4 weeks",
   },
   {
     icon: Code2,
     title: "Full-Stack Development",
     desc: "End-to-end Next.js, React, and Node apps — clean architecture, fast performance, production-ready from day one.",
     tag: "Engineering",
+    delivery: "Shipped in 4–8 weeks",
   },
   {
     icon: Palette,
     title: "UI / UX Engineering",
     desc: "Pixel-precise interfaces with motion, accessibility, and a design system that scales with your product.",
     tag: "Design",
+    delivery: "Design in 1–2 weeks",
   },
   {
     icon: Smartphone,
     title: "Software & Mobile Apps",
     desc: "Cross-platform software and apps — from MVPs to enterprise-grade systems, shipped fast and built to last.",
     tag: "Engineering",
+    delivery: "Beta in 6–8 weeks",
   },
 ];
 
 export default function Services() {
   return (
-    <section id="services" className="section relative">
+    <section id="services" className="section relative" data-reveal="">
       <div className="container-x">
         <SectionHeader
           eyebrow="What We Do"
@@ -98,6 +105,13 @@ export default function Services() {
                 </div>
                 <h3 className="text-xl font-semibold mb-3">{s.title}</h3>
                 <p className="text-zinc-400 leading-relaxed">{s.desc}</p>
+
+                {/* Delivery hint — quiet, sits under a hairline so it reads as
+                    metadata rather than competing with the description. */}
+                <div className="mt-6 pt-4 border-t border-white/5 flex items-center gap-2 text-xs text-zinc-500">
+                  <Clock size={13} className="text-cyan-300/70" aria-hidden="true" />
+                  <span>{s.delivery}</span>
+                </div>
               </div>
             </motion.div>
           ))}
